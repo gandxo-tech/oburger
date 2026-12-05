@@ -1,34 +1,36 @@
 # O'Burger
 
-O'Burger : le site de commande du fast-food O'Burger à Cotonou (Bénin). La page
+O'Burger: le site de commande du fast-food O'Burger à Cotonou (Bénin). La page
 d'accueil ouvre sur un hero charcoal avec un burger flottant, puis des cartes
 promo, les top picks, le mur des catégories, des offres flash avec compte à
 rebours, comment ça marche et les avis. Derrière, un vrai parcours de commande :
-
-- **Menu** (`/menu`) : recherche, filtres par catégorie, plats sauvegardés et
-tri. Les filtres vivent dans l'URL, donc un rechargement ou un lien partagé les
-conserve.
-- **Fiches plat** (`/menu/:slug`) : tailles, suppléments, notes pour la cuisine
-et quantité, avec le prix qui se met à jour pendant la composition.
-- **Panier** : quantités, suppression et jauge de livraison offerte. Le panier
-reste dans le navigateur (`localStorage`).
-- **Commande** (`/checkout`) : livraison ou retrait, coordonnées, adresse, heure,
-paiement, pourboire et codes promo. L'API valide et calcule la commande ; la
-démo n'encaisse rien et n'envoie jamais de données de carte.
-- **Suivi** (`/orders/:reference`) : la commande passe par reçue, en cuisine,
-prête, en route et livrée en trois minutes environ. **Mes commandes**
-(`/orders`) liste les commandes passées avec recommande en un geste.
-- **Offres** (`/offers`), **Avis** (`/reviews`, avec formulaire), **À propos**
-(`/about`, avec contact), une page 404 et le guide de style sur `/styleguide`.
 
 **Tous les prix sont en FCFA** (`money()` dans `src/shared/pricing.ts`, format
 `fr-FR`) : TVA 18 %, livraison 1 000 FCFA offerte dès 15 000 FCFA de panier,
 pourboires 0 / 500 / 1 000 / 1 500 FCFA.
 
-Les visuels viennent d'Unsplash et sont chargés depuis Unsplash ; les crédits
-photographes sont affichés en pied de page (`PHOTO_CREDITS` dans `src/data.ts`).
+Les visuels viennent d'Unsplash et sont chargés depuis Unsplash (hotlink) ; les
+crédits photographes sont affichés en pied de page (`PHOTO_CREDITS` dans
+`src/data.ts`).
 
-## Lancer
+- **Menu** (`/menu`): search, category and dietary filters, saved dishes and
+  sorting. Filters live in the URL, so a reload or a shared link keeps them.
+- **Dish pages** (`/menu/:slug`): sizes, extras, kitchen notes and quantity,
+  with the price updating as you build the dish.
+- **Cart drawer**: quantities, removal and a free-delivery meter. The cart is
+  kept in the browser (`localStorage`).
+- **Checkout** (`/checkout`): livraison ou retrait, coordonnées, adresse,
+  heure, paiement, pourboire et codes promo. L'API valide et calcule la
+  commande ; la démo n'encaisse rien et n'envoie jamais de données de carte.
+- **Order tracking** (`/orders/:reference`): the order moves through placed,
+  preparing, packed, on the way and delivered over about three minutes, with
+  an illustrated route map. **My orders** (`/orders`) lists past orders with
+  one-tap reorder.
+- **Offers** (`/offers`), **Reviews** (`/reviews`, with a review form),
+  **About** (`/about`, with a contact form), a 404 page and a live style guide
+  at [`/styleguide`](http://localhost:5308/styleguide), also linked in the footer.
+
+## Run it
 
 ```sh
 npm install
@@ -38,65 +40,65 @@ npm run build:vercel # dist/ (page statique) ; l'API est api/index.ts
 npm run typecheck
 ```
 
-## Déployer
+## Deploy
 
-- **Vercel** : le repo se construit avec `vite.config.vercel.ts` (Vite pur, sans
-plugin Cloudflare) dans `dist/`, et `api/index.ts` sert les mêmes routes en
-fonction Node. `vercel.json` contient le build et le fallback SPA.
-- **Cloudflare Workers / Sites** : `wrangler.jsonc` et `deploy.json` servent
-`src/worker/index.ts` (API partagée + assets) par-dessus `dist/client`.
+- **Vercel**: the repo builds with `vite.config.vercel.ts` (plain Vite, no
+  Cloudflare plugin) into `dist/`, and `api/index.ts` serves the same routes as
+  a Node function. `vercel.json` holds the build settings and the SPA fallback.
+- **Cloudflare Workers / Sites**: `wrangler.jsonc` + `deploy.json` serve
+  `src/worker/index.ts` (shared API + static assets) over `dist/client`.
 
-Les deux hébergeurs partagent une seule définition de l'API :
-`src/server/api.ts`.
+Both hosts share one API definition in `src/server/api.ts`.
 
-## Modifier
+## Edit it
 
-- **`src/data.ts` contient tous les textes, prix et plats.** Commencer là.
-  - `SITE` : nom, contact, horaires, frais de livraison, seuil de livraison
-  offerte, frais de service et TVA.
-  - `CATEGORIES` et `MENU` : les plats, avec tailles et suppléments.
-  - `FLASH_DEALS` : pourcentage de remise par plat, avec un compte à rebours qui
-  se relance à chaque cycle.
-  - `PROMO_CODES` : `PREMIER` (10 % dès 5 000 FCFA), `LIVRAISON` (livraison
-  offerte dès 10 000 FCFA) et `FESTIN` (2 000 FCFA dès 20 000 FCFA).
-  - `HERO`, `PROMOS`, `TOP_PICKS`, `STEPS`, `STATS`, `REVIEWS`, `ABOUT`, `NAV`,
-  `FOOTER`.
-- **Photos** : tout passe par `PHOTOS` dans `src/data.ts`. Ce sont des URL
-Unsplash construites par le helper `unsplash()`, chacune avec son crédit
-photographe ; `PHOTO_CREDITS` alimente le pied de page. Les avatars clients sont
-en SVG dans `public/images/people/`.
-- **Prix** dans `src/shared/pricing.ts` et **validation** dans
-`src/shared/validation.ts`. Les deux sont partagés par la page et le serveur,
-donc ce que la page affiche est ce que le serveur facture.
-- **Pages** dans `src/pages/`, routes dans `src/App.tsx` (react-router).
-Composants dans `src/components/` ; le panier, les plats sauvegardés et les
-commandes sont dans `src/lib/store.tsx`.
+- **`src/data.ts` holds every string, price and dish.** Start there.
+  - `SITE`: name, contact details, hours, delivery fee, free-delivery
+    threshold, service fee and tax rates.
+  - `CATEGORIES` and `MENU`: the dishes, with sizes and extras.
+  - `FLASH_DEALS`: percent off per dish. Deal prices apply everywhere the dish
+    appears, and each timer restarts on its cycle so the demo always has one running.
+  - `PROMO_CODES`: `PREMIER` (20 % dès 5 000 FCFA), `LIVRAISON` (livraison
+    offerte dès 8 000 FCFA) et `FESTIN` (2 000 FCFA dès 20 000 FCFA).
+  - `HERO`, `PROMOS`, `TOP_PICKS`, `STEPS`, `STATS`, `REVIEWS`, `ABOUT`, `NAV`, `FOOTER`.
+- **Photos all go through one constant, `PHOTOS`, in `src/data.ts`.** They are
+  Unsplash URLs (built by the `unsplash()` helper, which keeps the `ixid`) and
+  each entry carries its photographer credit; `PHOTO_CREDITS` feeds the footer.
+  The customer avatars are SVG in `public/images/people/`. To use your own
+  photography, point an entry's `src` at a file in `public/images/` or a URL and
+  update its `alt` and `credit`.
+- **Pricing** is in `src/shared/pricing.ts` and **validation** in
+  `src/shared/validation.ts`. Both are shared by the page and the Worker, so
+  what the page shows is what the server charges.
+- **Pages** are in `src/pages/`, routes in `src/App.tsx` (react-router).
+  Components live in `src/components/`; the cart, saved dishes and orders
+  store is `src/lib/store.tsx`.
 
-### Routes de l'API (`src/server/api.ts`, servi par le Worker et api/index.ts)
+### API routes (`src/server/api.ts`, served by `src/worker/index.ts` and `api/index.ts`)
 
-| Route | Rôle | Réponse |
+| Route | Does | Returns |
 | --- | --- | --- |
-| `GET /api/health` | Santé | `200 { ok: true }` |
-| `GET /api/menu` | Plats avec prix à jour | `200` |
-| `POST /api/promo` | Vérifie un code sur un panier | `200` avec la remise, `422` avec la raison |
-| `POST /api/orders` | Valide et calcule une commande | `201` avec une référence et le devis serveur, `422` avec `fieldErrors` |
-| `POST /api/reviews`, `/api/contact`, `/api/subscribe` | Formulaires | `201`, ou `422` avec `fieldErrors` |
+| `GET /api/health` | Health check | `200 { ok: true }` |
+| `GET /api/menu` | Dishes with live prices | `200` |
+| `POST /api/promo` | Checks a code against a cart | `200` with the discount, `422` with the reason |
+| `POST /api/orders` | Validates and prices an order | `201` with a reference and the server's quote, `422` with `fieldErrors` |
+| `POST /api/reviews`, `/api/contact`, `/api/subscribe` | Form submissions | `201`, or `422` with `fieldErrors` |
 
-Un corps qui n'est pas un objet JSON renvoie `400` ; toute autre route `/api/*`
-renvoie un `404` JSON. Rien n'est stocké. Pour prendre de vraies commandes,
-créez une session Stripe Checkout dans `POST /api/orders` (clé secrète via
-l'environnement de l'hébergeur) et écrivez les commandes en base.
+A body that is not a JSON object returns `400`; any other `/api/*` path
+returns a JSON `404`. Nothing is stored. To take real orders, create a Stripe
+Checkout session in `POST /api/orders` (secret via the host's env) and write
+orders to a database; connect the forms to email the same way.
 
 ### Tokens (`src/styles.css`)
 
-| Groupe | Tokens |
+| Group | Tokens |
 | --- | --- |
-| Couleur | `forest`, `forest-2`, `leaf`, `leaf-2`, `sun`, `sun-2`, `sun-soft`, `lime`, `lime-soft`, `tomato`, `tomato-ink`, `paper`, `card`, `card-2`, `line`, `line-strong`, `ink`, `muted`, `faint`, `on-forest-muted`, `scrim` |
-| Type | Outfit depuis Google Fonts (`index.html`), 400 à 800 |
-| Rayons | `xs` 10, `sm` 14, `md` 20, `lg` 28, `xl` 40 ; boutons et puces en pilules |
-| Ombres | `card`, `float`, `drawer`, `food` |
-| Mouvement | `--duration-fast/base/slow`, `--ease-out`, `--ease-spring` ; `float`, `spin-slow`, `pop`, `wiggle`, `ping-soft`, `shimmer`. Tout s'arrête en `prefers-reduced-motion`. |
+| Colour | `forest`, `forest-2`, `leaf`, `leaf-2`, `sun`, `sun-2`, `sun-soft`, `lime`, `lime-soft`, `tomato` (fills and display type), `tomato-ink` (small red text), `paper`, `card`, `card-2`, `line`, `line-strong`, `ink`, `muted`, `faint` (decoration only), `on-forest-muted`, `scrim` |
+| Type | Outfit from Google Fonts (`index.html`), 400 to 800 |
+| Radius | `xs` 10, `sm` 14, `md` 20, `lg` 28, `xl` 40 (squircles); buttons and chips are full pills |
+| Shadow | `card`, `float`, `drawer`, `food` |
+| Motion | `--duration-fast/base/slow`, `--ease-out`, `--ease-spring`; `float`, `spin-slow`, `pop`, `wiggle`, `ping-soft`, `shimmer`. All non-essential motion stops under reduced motion. |
 
-Les variantes `hov:`, `foc:` et `prs:` répondent aussi à un attribut
-`data-force`, ce qui permet au guide de style de figer les états hover, focus
-et pressed sur les vrais composants.
+The `hov:`, `foc:` and `prs:` variants also respond to a `data-force`
+attribute, which is how the style guide pins hover, focus and pressed states
+on the real components.
