@@ -1,10 +1,7 @@
-import { useState } from 'react'
-
 import { PageHeader } from '../components/Layout'
 import { useDocumentTitle } from '../lib/hooks'
 import { StyleguideFoundations } from './StyleguideFoundations'
 import { StyleguideInputs } from './StyleguideInputs'
-import { Block } from './StyleguideParts'
 import { StyleguideSurfaces } from './StyleguideSurfaces'
 
 const NAV = ['colours', 'type', 'spacing', 'radii', 'shadows', 'motion', 'buttons', 'badges', 'controls', 'forms', 'cards', 'feedback', 'overlays']
